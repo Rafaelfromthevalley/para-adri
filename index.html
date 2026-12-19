@@ -257,9 +257,9 @@ document.getElementById("grid").innerHTML = products.map(p => {
   const d = p.price - CARD;
   const diff = d <= 0 ? `Cubierto con tu gift card ✓` : `Gift card + ${clp(d)}`;
   return `<a class="item reveal" href="${p.url}" target="_blank" rel="noopener">
-    <div class="ph"><img src="${p.img}" alt="${p.name}" onerror="this.style.visibility='hidden'"><span class="badge">-${off}%</span></div>
+    <div class="ph"><img src="${p.img}" alt="${p.name}" onerror="this.style.visibility='hidden'"></div>
     <div class="info"><h3>${p.name}</h3><div class="tags">100% algodón · Talla S</div>
-      <div class="price"><b>${clp(p.price)}</b><s>${clp(p.list)}</s></div>
+      <div class="price"><b>${clp(p.price)}</b></div>
       <span class="diff">${diff}</span></div></a>`;
 }).join("");
 
