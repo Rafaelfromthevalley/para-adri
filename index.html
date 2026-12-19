@@ -35,21 +35,26 @@
   .envelope{position:relative;width:min(78vw,340px);aspect-ratio:1.45;cursor:pointer;filter:drop-shadow(0 25px 35px rgba(120,60,90,.22));
     animation:float 3.2s ease-in-out infinite;-webkit-tap-highlight-color:transparent}
   @keyframes float{50%{transform:translateY(-8px)}}
-  .env-back{position:absolute;inset:0;background:#e7bfd3;border-radius:6px}
-  .letter{position:absolute;left:7%;right:7%;top:8%;bottom:6%;background:#fff;border-radius:4px;display:flex;align-items:center;justify-content:center;
-    font-family:var(--serif);font-style:italic;font-size:22px;color:#b5658f;transition:transform .9s cubic-bezier(.2,.8,.2,1) .35s}
-  .env-front{position:absolute;inset:0;border-radius:6px;overflow:hidden;pointer-events:none}
-  .env-front{background:#ecc7da;clip-path:polygon(0 0,50% 56%,100% 0,100% 100%,0 100%)}
+  .env-back{position:absolute;inset:0;background:#e7bfd3;border-radius:6px;z-index:0}
+  .letter{position:absolute;left:7%;right:7%;top:8%;bottom:6%;background:#fff;border-radius:4px;z-index:2;
+    display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;padding-top:9%;
+    font-family:var(--serif);font-style:italic;font-size:22px;color:#b5658f;box-shadow:0 2px 8px rgba(120,60,90,.12);
+    transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+  .letter small{font-family:var(--sans);font-style:normal;font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:#a48a96}
+  .env-front{position:absolute;inset:0;border-radius:6px;overflow:hidden;pointer-events:none;z-index:3;
+    background:#ecc7da;clip-path:polygon(0 0,50% 56%,100% 0,100% 100%,0 100%)}
   .env-front::before{content:"";position:absolute;inset:0;background:#f3d6e4;clip-path:polygon(0 100%,50% 50%,100% 100%)}
-  .env-flap{position:absolute;left:0;right:0;top:0;height:58%;transform-origin:top;transition:transform .6s ease, z-index 0s .3s;z-index:3}
+  .env-flap{position:absolute;left:0;right:0;top:0;height:58%;transform-origin:top;transition:transform .6s ease, z-index 0s .3s;z-index:5}
   .env-flap::before{content:"";position:absolute;inset:0;background:#dcaec6;clip-path:polygon(0 0,100% 0,50% 100%);border-radius:6px 6px 0 0}
-  .seal{position:absolute;left:50%;top:58%;transform:translate(-50%,-50%);width:54px;height:54px;border-radius:50%;z-index:4;
+  .seal{position:absolute;left:50%;top:58%;transform:translate(-50%,-50%);width:54px;height:54px;border-radius:50%;z-index:6;
     background:radial-gradient(circle at 35% 30%,#d98fb4,#a9507e);display:grid;place-items:center;color:#fff;font-family:var(--serif);font-size:22px;font-style:italic;
     box-shadow:0 4px 10px rgba(0,0,0,.18), inset 0 -3px 6px rgba(0,0,0,.15);transition:opacity .3s}
   .envelope.open{animation:none}
-  .envelope.open .env-flap{transform:rotateX(180deg);z-index:0}
+  .envelope.open .env-flap{transform:rotateX(180deg);z-index:1}
   .envelope.open .seal{opacity:0}
-  .envelope.open .letter{transform:translateY(-55%)}
+  .envelope.open .letter{transform:translateY(-62%);transition-delay:.45s}
+  .envelope.out .letter{z-index:7;transform:translateY(-18%) scale(1.12);transition-delay:0s;box-shadow:0 18px 40px -10px rgba(120,60,90,.35)}
+  .envelope.out .env-front,.envelope.out .env-flap,.envelope.out .env-back{opacity:.0;transition:opacity .6s ease .5s}
   .tap{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:8px;animation:pulse 1.8s ease-in-out infinite}
   @keyframes pulse{50%{opacity:.45}}
 
@@ -161,7 +166,7 @@
   <h1 class="intro-title">Para <em>Adri</em></h1>
   <div class="envelope" id="envelope" role="button" aria-label="Abrir sobre" tabindex="0">
     <div class="env-back"></div>
-    <div class="letter">con cariño ♡</div>
+    <div class="letter"><small>Para Adri</small>con cariño ♡</div>
     <div class="env-front"></div>
     <div class="env-flap"></div>
     <div class="seal">A</div>
@@ -229,7 +234,7 @@
       <div class="kicker">Por si necesitas inspiración</div>
       <h2>Elegí estas pensando <em>en ti</em></h2>
       <p>Pijamas que encontré y que me recordaron a ti.<br>Puedes verlos online y comprarlos en tienda con tu gift card.</p>
-      <div class="filters"><span class="chip">Talla S</span><span class="chip">100% algodón</span><span class="chip">Cortos</span><span class="chip">$25.000 – $35.000</span></div>
+      <div class="filters"><span class="chip">Talla S</span><span class="chip">100% algodón</span><span class="chip">Cortos</span></div>
     </div>
     <div class="grid" id="grid"></div>
   </section>
@@ -268,7 +273,9 @@ const env = document.getElementById("envelope"), intro = document.getElementById
 function openEnvelope(){
   if (env.classList.contains("open")) return;
   env.classList.add("open");
-  setTimeout(() => { intro.classList.add("gone"); document.body.classList.remove("locked"); startObserver(); }, 1500);
+  document.querySelector(".tap").style.visibility = "hidden";
+  setTimeout(() => env.classList.add("out"), 1500);
+  setTimeout(() => { intro.classList.add("gone"); document.body.classList.remove("locked"); startObserver(); }, 2700);
 }
 env.addEventListener("click", openEnvelope);
 env.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") openEnvelope(); });
